@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Idle Pocket Ranch</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="game-container">
+        
+        <div class="game-logo-container">
+            <div class="logo-pokeball"></div>
+            <h1 class="logo-text">IDLE POCKET<span>RANCH</span></h1>
+        </div>
+
+        <div id="game-header">
+            <div class="header-items">
+                💰 <span id="money">0</span> PO
+                <div style="color: #79eddf;">💎 <span id="fragments">0</span></div>
+                <div>🔴 Pokéballs: <span id="ui-pokeballs">0</span></div>
+            </div>
+            <div class="header-items" style="display: flex; gap: 10px; align-items: center;">
+                <button onclick="toggleSac(true)" style="background: #334155; border: 1px solid #475569; color: white; padding: 4px 10px; border-radius: 4px; font-size: 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 25px;">
+                    <img src="https://www.pokepedia.fr/images/e/ea/Miniature_Poche_%C3%A0_Renforts_LGPE.png" style="width: 16px; height: 16px; object-fit: contain; pointer-events: none;">
+                    Sac
+                </button>
+                <div class="pokeball-btn" onclick="openTab('tab-succes')" title="Objectifs & Réinitialisation" style="width: 25px; height: 25px; cursor: pointer;">
+
+                </div>
+            </div>
+        </div>
+
+        <div id="expeditions-active-box" style="display: none;">
+            🧭 Expédition en cours... Retour dans : <span id="expedition-timer">0:00</span>
+        </div>
+
+        <div id="main-content">
+            
+            <div id="tab-enclos" class="tab-content active">
+                <div class="section-title">Mon Enclos (<span id="team-count">0</span>/6)</div>
+                <div id="active-team" class="team-enclosure"></div>
+            </div>
+
+            <div id="tab-stock" class="tab-content" style="display: none;">
+                <div class="section-title">Pension Pokémon</div>
+                <div class="pension-container">
+                    <div id="pension-slot-1" class="pension-slot" onclick="gererClicPension(0)">
+                        <span style="color: #475569; font-size: 24px;">1</span>
+                    </div>
+                    <div style="color: #e11d48; font-size: 24px; font-weight: bold;">+</div>
+                    <div id="pension-slot-2" class="pension-slot" onclick="gererClicPension(1)">
+                        <span style="color: #475569; font-size: 24px;">2</span>
+                    </div>
+                </div>
+                
+                <div id="incubateur-ui" style="margin-top: 15px; margin-bottom: 15px; width: 100%;"></div>
+
+                <div id="reserve-controls" style="display: flex; gap: 10px; margin-bottom: 15px; justify-content: center; align-items: center; padding: 5px;">
+                    <button onclick="toggleMultiReleaseMode()" style="background: #334155; border: 1px solid #475569; color: white; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">
+                        ♻️ Libérer (<span id="release-status" style="color: #94a3b8;">OFF</span>)
+                    </button>
+                    
+                    <button id="btn-confirm-release" onclick="confirmMultiRelease()" style="display: none; background: #e11d48; border: 1px solid #be123c; color: white; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">
+                        ✅ Valider
+                    </button>
+                </div>
+
+                <div class="section-title">Réserve Élevage</div>
+                <div id="reserve" class="reserve-grid"></div>
+            </div>
+
+            <div id="tab-pokedex" class="tab-content" style="display: none;">
+                <div class="section-title">Pokédex National</div>
+                <div class="pokedex-progress-container">
+                    <div class="progress-bar-bg">
+                        <div id="pokedex-progress-fill" class="progress-bar-fill"></div>
+                    </div>
+                    <span id="pokedex-count-ratio" class="progress-ratio">0 / 1025</span>
+                </div>
+                <div id="pokedex-grid" class="pokedex-grid-layout"></div>
+            </div>
+
+            <div id="tab-map" class="tab-content" style="display: none;">
+                <div class="section-title">Explorations & Arène</div>
+                
+                <div style="margin-top: 5px; margin-bottom: 5px;">
+                    <div style="font-size: 10px; color: #94a3b8; margin-bottom: 6px; font-weight: bold;">🗺️ EXPÉDITIONS VIA RANCH :</div>
+                    <div id="zones-container"></div>
+                </div>
+
+                <div style="margin-top: 10px;">
+                    <div style="font-size: 10px; color: #94a3b8; margin-bottom: 6px; font-weight: bold;">🥊 DÉFIER LES CHAMPIONS :</div>
+                    <div id="arene-selection"></div>
+                    
+                    <div style="margin-top: 10px; background: #1e293b; padding: 15px; border-radius: 8px; border: 2px solid #ef4444; text-align: center;">
+                        <h3 style="color: #ef4444; margin-bottom: 5px; font-size: 14px;">🥊 Arène des Champions</h3>
+                        <p style="color: #94a3b8; font-size: 10px; margin-bottom: 10px;">Affronte des dresseurs de plus en plus redoutables !</p>
+                        <button onclick="lancerCombatArene()" style="background: #ef4444; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px;">
+                            COMBATTRE L'ARÈNE (Niveau <span id="arena-level-text">1</span>)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-oeufs" class="tab-content" style="display: none;">
+                
+                <input type="file" id="import-file" style="display:none;" accept=".json" onchange="importSaveGame(event)">
+                <div class="section-title">Boutique d'Œufs</div>
+                <div style="display: flex; flex-direction: column; gap: 15px; padding: 10px;">
+
+              
+                  
+                <div style="position: relative; background-image: url('https://www.eternia.fr/files/media/entetes/pokemonrougefeuetvertfeuille.webp'); background-size: cover; background-position: center; padding: 20px 15px; border-radius: 8px; text-align: center; border: 2px solid #ef4444; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.75); z-index: 1;"></div>
+    <div style="position: relative; z-index: 2;">
+        <h3 style="color: #f3f4f6; margin: 0 0 12px 0; font-size: 15px; text-shadow: 0 2px 4px rgba(0,0,0,0.8);">✨ Œuf Kanto Mystère ✨</h3>
+        <button onclick="buyEgg('kanto')" style="background: linear-gradient(135deg, #ef4444, #b91c1c); color: #ffffff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; box-shadow: 0 0 10px rgba(239, 68, 68, 0.6);">ACHETER (2500 PO)</button>
+    </div>
+</div>
+
+<div style="position: relative; background-image: url('https://www.eternia.fr/files/media/entetes/pokemonorheartgoldetargentsoulsilver.webp'); background-size: cover; background-position: center; padding: 20px 15px; border-radius: 8px; text-align: center; border: 2px solid #fbbf24; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.75); z-index: 1;"></div>
+    <div style="position: relative; z-index: 2;">
+        <h3 style="color: #f3f4f6; margin: 0 0 12px 0; font-size: 15px; text-shadow: 0 2px 4px rgba(0,0,0,0.8);">✨ Œuf Johto Mystère ✨</h3>
+        <button onclick="buyEgg('johto')" style="background: linear-gradient(135deg, #fbbf24, #d97706); color: #0f172a; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; box-shadow: 0 0 10px rgba(251, 191, 36, 0.6);">ACHETER (5000 PO)</button>
+    </div>
+</div>
+
+<div style="position: relative; background-image: url('https://www.eternia.fr/files/media/entetes/pokemonrubisomegaetsaphiralpha.webp'); background-size: cover; background-position: center; padding: 20px 15px; border-radius: 8px; text-align: center; border: 2px solid #3b82f6; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.75); z-index: 1;"></div>
+    <div style="position: relative; z-index: 2;">
+        <h3 style="color: #f3f4f6; margin: 0 0 12px 0; font-size: 15px; text-shadow: 0 2px 4px rgba(0,0,0,0.8);">✨ Œuf Hoenn Mystère ✨</h3>
+        <button onclick="buyEgg('hoenn')" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #ffffff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; box-shadow: 0 0 10px rgba(59, 130, 246, 0.6);">ACHETER (10000 PO)</button>
+    </div>
+</div>
+
+<div style="position: relative; background-image: url('https://www.eternia.fr/files/media/entetes/pokemondiamantetincelantetperlescintillante.webp'); background-size: cover; background-position: center; padding: 20px 15px; border-radius: 8px; text-align: center; border: 2px solid #06b6d4; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.75); z-index: 1;"></div>
+    <div style="position: relative; z-index: 2;">
+        <h3 style="color: #f3f4f6; margin: 0 0 12px 0; font-size: 15px; text-shadow: 0 2px 4px rgba(0,0,0,0.8);">✨ Œuf Sinnoh Mystère ✨</h3>
+        <button onclick="buyEgg('sinnoh')" style="background: linear-gradient(135deg, #06b6d4, #0e7490); color: #ffffff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; box-shadow: 0 0 10px rgba(6, 182, 212, 0.6);">ACHETER (15000 PO)</button>
+    </div>
+</div>
+
+<div style="position: relative; background-image: url('https://www.eternia.fr/files/media/entetes/pokemonnoir2etblanc2.webp'); background-size: cover; background-position: center; padding: 20px 15px; border-radius: 8px; text-align: center; border: 2px solid #64748b; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.75); z-index: 1;"></div>
+    <div style="position: relative; z-index: 2;">
+        <h3 style="color: #f3f4f6; margin: 0 0 12px 0; font-size: 15px; text-shadow: 0 2px 4px rgba(0,0,0,0.8);">✨ Œuf Unys Mystère ✨</h3>
+        <button onclick="buyEgg('unys')" style="background: linear-gradient(135deg, #475569, #1e293b); color: #ffffff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; box-shadow: 0 0 10px rgba(100, 116, 139, 0.6);">ACHETER (20000 PO)</button>
+    </div>
+</div>
+                    
+<div style="position: relative; background-image: url('https://www.eternia.fr/files/media/entetes/pokemonxety.webp'); background-size: cover; background-position: center; padding: 20px 15px; border-radius: 8px; text-align: center; border: 2px solid #ec4899; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.75); z-index: 1;"></div>
+    <div style="position: relative; z-index: 2;">
+        <h3 style="color: #f3f4f6; margin: 0 0 12px 0; font-size: 15px; text-shadow: 0 2px 4px rgba(0,0,0,0.8);">✨ Œuf Kalos Mystère ✨</h3>
+        <button onclick="buyEgg('kalos')" style="background: linear-gradient(135deg, #ec4899, #be185d); color: #ffffff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; box-shadow: 0 0 10px rgba(236, 72, 153, 0.6);">ACHETER (100 💎)</button>
+    </div>
+</div>
+
+<div style="position: relative; background-image: url('https://www.eternia.fr/files/media/entetes/pokemonultrasoleiletultralune.webp'); background-size: cover; background-position: center; padding: 20px 15px; border-radius: 8px; text-align: center; border: 2px solid #f97316; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.75); z-index: 1;"></div>
+    <div style="position: relative; z-index: 2;">
+        <h3 style="color: #f3f4f6; margin: 0 0 12px 0; font-size: 15px; text-shadow: 0 2px 4px rgba(0,0,0,0.8);">✨ Œuf Alola Mystère ✨</h3>
+        <button onclick="buyEgg('alola')" style="background: linear-gradient(135deg, #f97316, #c2410c); color: #ffffff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; box-shadow: 0 0 10px rgba(249, 115, 22, 0.6);">ACHETER (200 💎)</button>
+    </div>
+</div>
+<div style="position: relative; background-image: url('https://www.eternia.fr/files/media/entetes/pokemonepeeetbouclier.webp'); background-size: cover; background-position: center; padding: 20px 15px; border-radius: 8px; text-align: center; border: 2px solid #84cc16; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.75); z-index: 1;"></div>
+    <div style="position: relative; z-index: 2;">
+        <h3 style="color: #f3f4f6; margin: 0 0 12px 0; font-size: 15px; text-shadow: 0 2px 4px rgba(0,0,0,0.8);">✨ Œuf Galar Mystère ✨</h3>
+        <button onclick="buyEgg('galar')" style="background: linear-gradient(135deg, #84cc16, #4d7c0f); color: #ffffff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; box-shadow: 0 0 10px rgba(132, 204, 22, 0.6);">ACHETER (300 💎)</button>
+    </div>
+</div>
+
+                  <div style="position: relative; background-image: url('https://www.eternia.fr/files/media/entetes/pokemonecarlateetviolet.webp'); background-size: cover; background-position: center; padding: 20px 15px; border-radius: 8px; text-align: center; border: 2px solid #a855f7; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+    
+    <!-- Voile sombre semi-transparent pour bien faire ressortir le texte -->
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.75); z-index: 1;"></div>
+
+    <!-- Contenu du bloc (au-dessus du voile) -->
+    <div style="position: relative; z-index: 2;">
+        <h3 style="color: #f3f4f6; margin: 0 0 12px 0; font-size: 15px; text-shadow: 0 2px 4px rgba(0,0,0,0.8);">✨ Œuf Paldea Mystère ✨</h3>
+        <button id="btn-buy-paldea" onclick="buyEgg('paldea')" style="background: linear-gradient(135deg, #a855f7, #7c3aed); color: #ffffff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; box-shadow: 0 0 10px rgba(168, 85, 247, 0.6); transition: transform 0.2s;">ACHETER (400 💎)</button>
+    </div>
+</div>
+<div style="position: relative; background-image: url('https://www.eternia.fr/media/vignettes/pokemon_ranger.jpg'); background-size: cover; background-position: center; padding: 20px 15px; border-radius: 8px; text-align: center; border: 2px solid #ef4444; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.75); z-index: 1;"></div>
+    <div style="position: relative; z-index: 2;">
+        <h3 style="color: #f3f4f6; margin: 0 0 12px 0; font-size: 15px; text-shadow: 0 2px 4px rgba(0,0,0,0.8);">🌟 ANTRE POKÉMON (1 fois/jour) 🌟</h3>
+        <button onclick="lancerExpeditionAntre()" style="background: linear-gradient(135deg, #ef4444, #991b1b); color: #ffffff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; box-shadow: 0 0 10px rgba(239, 68, 68, 0.6);">EXPLORER (1 🔴 Pokéball | 3 Pokémon)</button>
+    </div>
+</div>
+                    
+                    <div id="dev-menu-panel" style="display:none; background:#0f172a; border:1px solid #7f1d1d; padding:10px; margin-bottom:10px; border-radius:8px;">
+                        <select id="dev-poke-select"></select>
+                        <input type="number" id="dev-poke-lvl" placeholder="Niveau" value="1" style="width:60px;">
+                        <input type="number" id="dev-poke-income" placeholder="PO/min" value="100" style="width:80px;">
+                        <button onclick="genererPokemonDev()" style="background:#16a34a; color:white;">Générer</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-succes" class="tab-content" style="display: none;">
+                <div class="section-title">Objectifs & Système</div>
+
+                
+                <div style="background: #151924; padding: 15px; border-radius: 8px; text-align: center; border: 2px solid #79eddf; margin-bottom: 20px; margin-top: 15px; box-shadow: 0 0 10px rgba(121, 237, 223, 0.3);">
+                    <h3 id="daily-egg-title" style="color: #79eddf; margin: 0 0 5px 0; font-size: 14px; text-transform: uppercase;">🌟 Œuf Journalier</h3>
+                    <p id="daily-egg-desc" style="color: #94a3b8; font-size: 10px; margin-bottom: 12px; font-weight: bold;">Rareté garantie : ???</p>
+                    <button id="btn-buy-daily" onclick="buyDailyEgg()" style="background: #79eddf; color: #0f172a; border: none; padding: 10px 18px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px;">
+                        ACHETER (??? 💎)
+                    </button>
+                </div>
+
+                <div style="font-size: 10px; color: #94a3b8; margin-bottom: 6px; font-weight: bold;">🏆 ACCOMPLISSEMENTS :</div>
+                <div id="succes-list-container" style="flex: 1; overflow-y: auto; margin-bottom: 15px;"></div>
+                
+                <div style="margin-top: 20px; text-align: center;">
+                    <p style="color: #64748b; font-size: 11px; margin-bottom: 8px;">Action irréversible :</p>
+                    <button onclick="hardResetGame()" class="btn-reset">
+                        ⚠️ RÉINITIALISER LE JEU
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-navigation">
+            <button class="nav-btn active" id="nav-tab-enclos" onclick="openTab('tab-enclos')">🏡 RANCH</button>
+            <button class="nav-btn" id="nav-tab-stock" onclick="openTab('tab-stock')">📦 STOCK</button>
+            <button class="nav-btn" id="nav-tab-pokedex" onclick="openTab('tab-pokedex')">📲 INDEX</button>
+            <button class="nav-btn" id="nav-tab-map" onclick="openTab('tab-map')">🛒 MAP</button>
+            <button class="nav-btn" id="nav-tab-oeufs" onclick="openTab('tab-oeufs')">🥚 ŒUFS</button>
+        </div>
+
+    </div>
+
+    <!-- FENÊTRE POP-UP DE COMBAT D'ARÈNE -->
+    <div id="arene-popup-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center; padding: 20px;">
+        <div style="background: #1e293b; width: 100%; max-width: 380px; padding: 20px; border-radius: 16px; border: 3px solid #ef4444; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.8); color: white;">
+            
+            <h3 id="anim-combat-title" style="color: #ef4444; margin-bottom: 15px; font-size: 15px; text-transform: uppercase;">⚔️ Combat d'Arène</h3>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; background: #0f172a; padding: 10px; border-radius: 8px; font-size: 11px;">
+                <div style="text-align: left;">
+                    <div style="font-weight: bold; color: #79eddf;">Mon Équipe</div>
+                    <div>PV : <span id="anim-player-hp">0</span></div>
+                </div>
+                <div style="font-size: 16px; font-weight: bold; color: #ef4444;">VS</div>
+                <div style="text-align: right;">
+                    <div style="font-weight: bold; color: #ef4444;" id="anim-boss-name">Dresseur</div>
+                    <div>PV : <span id="anim-boss-hp">0</span></div>
+                </div>
+            </div>
+
+            <!-- Barre de vie du Boss -->
+            <div style="margin-bottom: 15px;">
+                <div style="font-size: 9px; color: #94a3b8; margin-bottom: 4px; text-align: left;">Barre de vie adverse :</div>
+                <div style="width: 100%; height: 10px; background: #334155; border-radius: 5px; overflow: hidden; border: 1px solid #475569;">
+                    <div id="anim-boss-hp-bar" style="width: 100%; height: 100%; background: #ef4444; transition: width 0.2s;"></div>
+                </div>
+            </div>
+
+            <!-- Journal de combat -->
+            <div id="anim-combat-log" style="background: #0b0f19; border: 1px solid #334155; padding: 10px; border-radius: 8px; color: #cbd5e1; font-size: 10px; font-family: monospace; min-height: 40px; display: flex; align-items: center; justify-content: center; text-align: center;">
+                Le combat commence !
+            </div>
+
+        </div>
+    </div>
+
+    <div id="poche-sac-modal" style="display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 3000; justify-content: center; align-items: center; padding: 20px;">
+        <div style="background: #1e293b; width: 100%; max-width: 480px; height: 80%; border-radius: 12px; border: 2px solid #475569; display: flex; flex-direction: column;">
+            
+            <div style="padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; flex-wrap: wrap; gap: 10px;">
+                <span style="font-weight: bold; color: white; display: flex; align-items: center; gap: 8px;">
+                    <img src="https://www.pokepedia.fr/images/e/ea/Miniature_Poche_%C3%A0_Renforts_LGPE.png" style="width: 24px; height: 24px; object-fit: contain;">
+                    Mon Sac à Dos
+                </span>
+                
+                <div style="display: flex; gap: 8px;">
+                    <button id="btn-confirm-sale" onclick="confirmSale()" style="display: none; background: #16a34a; color: white; border: none; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-weight: bold;">
+                        ✅ Confirmer
+                    </button>
+                    
+                    <button onclick="toggleSellMode()" style="background: #f59e0b; color: white; border: none; padding: 5px 12px; border-radius: 4px; cursor: pointer;">
+                        💰 Vendre
+                    </button>
+                    
+                    <button onclick="toggleSac(false)" style="background: #ef4444; color: white; border: none; padding: 5px 12px; border-radius: 4px; cursor: pointer;">
+                        Fermer
+                    </button>
+                </div>
+            </div>
+            <div class="conversion-panel">
+                <span style="color: #79eddf; font-size: 12px;">Fragments :</span>
+                <input type="number" id="nbFragments" placeholder="0">
+                <button onclick="convertirFragmentsEnPO(parseInt(document.getElementById('nbFragments').value))">
+                    Convertir en PO
+                </button>
+            </div>
+            <div id="inventory-container" class="reserve-grid" style="padding: 15px; overflow-y: auto; flex-grow: 1;"></div>
+        </div>
+    </div>
+
+    <div id="dev-pokedex-modal" style="display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 5000; flex-direction: column; align-items: center; justify-content: center; padding: 15px;">
+        <div style="background: #1e293b; width: 100%; max-width: 420px; max-height: 80vh; border-radius: 8px; border: 2px solid #ef4444; display: flex; flex-direction: column;">
+            <div style="padding: 10px; background: #0f172a; color: white; display: flex; justify-content: space-between; font-weight: bold; border-radius: 8px 8px 0 0;">
+                <span>🔧 Choisir un Pokémon</span>
+                <button onclick="document.getElementById('dev-pokedex-modal').style.display='none'" style="background: #ef4444; color: white; border: none; cursor: pointer; padding: 2px 8px; border-radius: 4px;">X</button>
+            </div>
+            <div id="dev-pokedex-grid" style="display: flex; flex-wrap: wrap; gap: 8px; padding: 15px; overflow-y: auto; justify-content: center;"></div>
+        </div>
+    </div>
+
+    <div id="dev-stats-modal" style="display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 6000; flex-direction: column; align-items: center; justify-content: center; padding: 15px;">
+         <div style="background: #1e293b; padding: 20px; border-radius: 8px; border: 2px solid #fbbf24; text-align: center; color: white; width: 250px;">
+             <h3 id="dev-stats-name" style="margin-bottom: 10px; color: #fbbf24;">Nom</h3>
+             <img id="dev-stats-img" src="" style="width: 80px; height: 80px; margin-bottom: 15px; background: #334155; border-radius: 50%;">
+             <div style="margin-bottom: 10px;">
+                 <label>Niveau souhaité :</label><br>
+                 <input type="number" id="dev-poke-level" value="1" style="width: 100%; padding: 5px; text-align: center; border-radius: 4px; margin-top: 5px;">
+             </div>
+             <div style="margin-bottom: 20px;">
+                 <label>PO par Minute :</label><br>
+                 <input type="number" id="dev-poke-income" value="100" style="width: 100%; padding: 5px; text-align: center; border-radius: 4px; margin-top: 5px;">
+             </div>
+             <button onclick="validerGenerationDev()" style="width: 100%; background: #16a34a; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; font-weight: bold; margin-bottom: 5px;">Générer</button>
+             <button onclick="document.getElementById('dev-stats-modal').style.display='none'" style="width: 100%; background: #64748b; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer;">Retour</button>
+         </div>
+    </div>
+
+    <div id="starter-modal" style="display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.95); z-index: 9999; flex-direction: column; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box;">
+        <h2 style="color: white; text-align: center; margin-bottom: 10px; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">Bienvenue dans ton Ranch !</h2>
+        <p style="color: #cbd5e1; text-align: center; font-size: 14px; margin-bottom: 30px;">Choisis ton premier compagnon pour commencer l'aventure.</p>
+        
+        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+            
+            <div onclick="chooseStarter('Bulbizarre')" style="background: #1e293b; border: 3px solid #22c55e; border-radius: 12px; padding: 15px; text-align: center; cursor: pointer; width: 100px; transition: transform 0.2s;">
+                <img src="https://img.pokemondb.net/sprites/black-white/anim/normal/bulbasaur.gif" style="height: 60px; margin-bottom: 10px;">
+                <div style="color: white; font-weight: bold; font-size: 12px;">Bulbizarre</div>
+                <div style="color: #22c55e; font-size: 10px; margin-top: 5px;">Plante</div>
+            </div>
+
+            <div onclick="chooseStarter('Salamèche')" style="background: #1e293b; border: 3px solid #ef4444; border-radius: 12px; padding: 15px; text-align: center; cursor: pointer; width: 100px; transition: transform 0.2s;">
+                <img src="https://img.pokemondb.net/sprites/black-white/anim/normal/charmander.gif" style="height: 60px; margin-bottom: 10px;">
+                <div style="color: white; font-weight: bold; font-size: 12px;">Salamèche</div>
+                <div style="color: #ef4444; font-size: 10px; margin-top: 5px;">Feu</div>
+            </div>
+
+            <div onclick="chooseStarter('Carapuce')" style="background: #1e293b; border: 3px solid #3b82f6; border-radius: 12px; padding: 15px; text-align: center; cursor: pointer; width: 100px; transition: transform 0.2s;">
+                <img src="https://img.pokemondb.net/sprites/black-white/anim/normal/squirtle.gif" style="height: 60px; margin-bottom: 10px;">
+                <div style="color: white; font-weight: bold; font-size: 12px;">Carapuce</div>
+                <div style="color: #3b82f6; font-size: 10px; margin-top: 5px;">Eau</div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="expedition-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 5000; justify-content: center; align-items: center;">
+        <div style="background: #1e293b; padding: 20px; border-radius: 16px; border: 2px solid #79eddf; width: 90%; max-width: 400px; color: white;">
+            <h3 style="text-align: center; margin-bottom: 15px;">Sélectionne tes Pokémon</h3>
+            <div id="expedition-list" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px;"></div>
+            <button id="confirm-expedition-btn" style="width: 100%; padding: 10px; background: #79eddf; border: none; border-radius: 8px; font-weight: bold;">Lancer l'expédition</button>
+            <button onclick="document.getElementById('expedition-modal').style.display='none'" style="width: 100%; padding: 10px; margin-top: 10px; background: #475569; border: none; border-radius: 8px; color: white;">Annuler</button>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/egg_succes.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/ui.js"></script>
+    
+    <script>
+        window.onload = () => {
+            loadGame();
+            updateUI();
+            openTab('tab-enclos');
+        };
+    </script>
+
+</body>
+</html>
