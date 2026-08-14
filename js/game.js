@@ -817,7 +817,12 @@ function evolvePokemon(pokemon, itemKey = null) {
 
     if (POKEDEX_IDS.hasOwnProperty(nextName)) {
         pokemon.name = nextName;
-        pokemon.image = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/${POKEDEX_IDS[nextName]}.gif`;
+        
+        // CORRECTION DE L'IMAGE : Choix entre GIF et PNG selon l'ID
+        let newId = POKEDEX_IDS[nextName];
+        pokemon.image = (newId <= 649) 
+            ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/${newId}.gif`
+            : `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${newId}.png`;
         
         if (!gameState.pokedexUnlocked.includes(pokemon.name)) {
             gameState.pokedexUnlocked.push(pokemon.name);
@@ -835,10 +840,15 @@ function evolvePokemon(pokemon, itemKey = null) {
                     gameState.inventory = gameState.inventory.filter(i => i.itemKey !== requiertObjet);
                 }
                 
+                let bonusId = POKEDEX_IDS[bonusForm] || 1;
+                let bonusImage = (bonusId <= 649)
+                    ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/${bonusId}.gif`
+                    : `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${bonusId}.png`;
+
                 let nouveauPokemon = {
                     id: Date.now().toString() + Math.floor(Math.random() * 10000), 
                     name: bonusForm,
-                    image: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/${POKEDEX_IDS[bonusForm]}.gif`,
+                    image: bonusImage, // Image corrigée pour les bonus
                     incomePerMin: pokemon.incomePerMin, 
                     niveauRarete: pokemon.niveauRarete, 
                     energie: pokemon.energie,

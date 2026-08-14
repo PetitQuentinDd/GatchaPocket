@@ -569,6 +569,7 @@ const EVOLUTIONS = {
 "Paras":{nextForm:"Parasect",condition:"level",levelNeeded: 24}, 
 "Mimitoss":{nextForm:"Aéromite",condition:"level",levelNeeded: 31},
 "Taupiqueur":{nextForm:"Triopikeur",condition:"level",levelNeeded: 26},
+"Psykokwak":{nextForm:"Akwakwak",condition:"level",levelNeeded: 33},
 "Miaouss":{nextForm:"Persian",condition:"level",levelNeeded: 28},
 "Férosinge":{nextForm:"Colossinge",condition:"level",levelNeeded: 28},"Colossinge":{nextForm:"Courrousinge",condition:"item",itemNeeded:"ctPoingdeColère"},
 "Caninos":{nextForm:"Arcanin",condition:"item",itemNeeded:"pierreFeu"},
